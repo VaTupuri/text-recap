@@ -79,4 +79,4 @@ This builds `dist/Text-Recap.zip`. Send the zip (AirDrop, Messages, Drive). Your
    "Get your full history" guide if older months are missing.
 
 The app has no Dock icon. Quit it from the button in the page, or close the tab and it exits by itself.
-Build on the same kind of Mac your friends have (Apple silicon or Intel).
+The app is universal (Apple silicon and Intel) and needs macOS 14 Sonoma or newer.
