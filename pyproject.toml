@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "text-recap"
+version = "0.1.0"
+description = "Your year in iMessages as a shareable slideshow. Runs only on your Mac."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+text-recap = "text_recap.__main__:main"
+
+[tool.setuptools]
+packages = ["text_recap"]
+
+[tool.setuptools.package-data]
+text_recap = ["web/*.html"]

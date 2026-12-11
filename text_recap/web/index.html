@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text Recap</title>
+<style>
+  :root {
+    --purple:#2B0F63; --pink:#FF2E7E; --lime:#C8F53A; --blue:#1E3BFF; --orange:#FF6A1A; --ink:#121212;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { font-family: var(--font); background: #0b0b0f; color: #fff; display: grid; place-items: center;
+         -webkit-font-smoothing: antialiased; overflow: hidden; }
+  button { font: inherit; cursor: pointer; border: 0; }
+  .hidden { display: none !important; }
+
+  /* ---------- start / setup ---------- */
+  .panel { width: min(560px, 92vw); text-align: left; }
+  .panel h1 { font-size: 56px; line-height: 1.02; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 16px; }
+  .panel h1 span { color: var(--lime); }
+  .panel p { font-size: 18px; line-height: 1.5; color: #c9c9d4; margin-bottom: 14px; }
+  .lock { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: #9a9aab; margin: 6px 0 28px; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  select { font: inherit; font-size: 18px; padding: 14px 16px; border-radius: 14px; background: #1c1c24; color: #fff;
+           border: 1px solid #2e2e3a; }
+  .go { background: var(--lime); color: #111; font-weight: 800; font-size: 18px; padding: 15px 28px; border-radius: 999px;
+        transition: transform .15s; }
+  .go:hover { transform: scale(1.04); }
+  .ghost { background: #1c1c24; color: #fff; font-weight: 600; padding: 14px 22px; border-radius: 999px; border: 1px solid #2e2e3a; }
+  ol.steps { padding-left: 22px; margin: 6px 0 22px; }
+  ol.steps li { font-size: 17px; line-height: 1.5; color: #d8d8e2; margin-bottom: 8px; }
+  .warn { background: #2a1d10; border: 1px solid #5c3a12; color: #ffcf9a; padding: 12px 14px; border-radius: 12px;
+          font-size: 15px; line-height: 1.45; margin: 16px 0; }
+  code { background: #1c1c24; padding: 2px 6px; border-radius: 6px; font-size: 0.92em; }
+
+  /* ---------- loading ---------- */
+  .loader { text-align: center; }
+  .dots { display: flex; gap: 10px; justify-content: center; margin-bottom: 22px; }
+  .dots i { width: 16px; height: 16px; border-radius: 50%; animation: bounce 1s infinite ease-in-out; }
+  .dots i:nth-child(1) { background: var(--pink); } .dots i:nth-child(2) { background: var(--lime); animation-delay: .15s; }
+  .dots i:nth-child(3) { background: var(--blue); animation-delay: .3s; }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+  .loader p { font-size: 20px; color: #c9c9d4; }
+
+  /* ---------- story ---------- */
+  .stage { position: relative; height: min(94vh, 177.7vw); aspect-ratio: 9 / 16; container-type: size; }
+  .card { position: absolute; inset: 0; border-radius: 3cqw; overflow: hidden; padding: 16cqw 8cqw 10cqw;
+          display: flex; flex-direction: column; justify-content: center; transition: background .4s; user-select: none; }
+  .t-purple { background: var(--purple); color: #fff; } .t-pink { background: var(--pink); color: #fff; }
+  .t-lime { background: var(--lime); color: #141414; } .t-blue { background: var(--blue); color: #fff; }
+  .t-orange { background: var(--orange); color: #141414; } .t-ink { background: var(--ink); color: #fff; }
+  .bars { position: absolute; top: 4cqw; left: 5cqw; right: 5cqw; display: flex; gap: 1cqw; z-index: 3; }
+  .bars i { flex: 1; height: 0.8cqw; border-radius: 1cqw; background: currentColor; opacity: .3; }
+  .bars i.on { opacity: 1; }
+  .kicker { font-size: 4.2cqw; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 5cqw; }
+  .big { font-size: 15cqw; font-weight: 900; line-height: 1; letter-spacing: -0.03em; white-space: pre-line;
+         overflow-wrap: anywhere; margin-bottom: 7cqw; }
+  .big.long { font-size: 11cqw; } .big.xlong { font-size: 8.5cqw; }
+  .sub { font-size: 6cqw; line-height: 1.3; font-weight: 500; margin-bottom: 5cqw; }
+  .detail { font-size: 4.4cqw; line-height: 1.4; opacity: .85; }
+  .title-card .kicker { color: var(--lime); }
+  .end-card { text-align: center; } .end-card .big { color: var(--lime); }
+  .list { list-style: none; padding: 0; margin-top: 2cqw; }
+  .list li { display: grid; grid-template-columns: 8cqw 1fr auto; gap: 2cqw; align-items: baseline; font-size: 5.6cqw;
+             padding: 2.6cqw 0; border-bottom: 1px solid rgba(255,255,255,.18); }
+  .t-lime .list li, .t-orange .list li { border-color: rgba(0,0,0,.15); }
+  .list li b { font-weight: 900; } .list li span { overflow-wrap: anywhere; } .list li em { font-style: normal; font-weight: 700; }
+  .list li:first-child { font-size: 7cqw; font-weight: 800; }
+  .h2 { font-size: 9cqw; font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 4cqw; }
+  .cols { display: grid; gap: 8cqw; }
+  .cols .lab { font-size: 4.4cqw; font-weight: 700; opacity: .85; margin-bottom: 1cqw; }
+  .cols .big { font-size: 13cqw; margin-bottom: 2.5cqw; }
+  .cols .sub { font-size: 5cqw; margin: 0; }
+  .bullets { padding-left: 6cqw; } .bullets li { font-size: 5.2cqw; line-height: 1.35; margin-bottom: 3cqw; }
+  .card > * { animation: rise .55s cubic-bezier(.2,.8,.2,1) both; }
+  .card > *:nth-child(3) { animation-delay: .08s; } .card > *:nth-child(4) { animation-delay: .16s; }
+  .card > *:nth-child(5) { animation-delay: .24s; } .card > *:nth-child(6) { animation-delay: .32s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6cqw); } to { opacity: 1; transform: none; } }
+  .tap { position: absolute; top: 0; bottom: 0; z-index: 2; } .tap.l { left: 0; width: 35%; } .tap.r { right: 0; width: 65%; }
+  .tools { position: fixed; right: 20px; bottom: 20px; display: flex; gap: 10px; z-index: 5; }
+  .tools button { background: #1c1c24; color: #fff; border: 1px solid #2e2e3a; padding: 10px 16px; border-radius: 999px;
+                  font-size: 14px; font-weight: 600; }
+  .hint { position: fixed; left: 20px; bottom: 24px; font-size: 13px; color: #77778a; }
+  @media (max-width: 700px) { .stage { height: 100vh; } .card { border-radius: 0; } .tools, .hint { display: none; } }
+</style>
+</head>
+<body>
+
+<section id="start" class="panel hidden">
+  <h1>Your year<br>in <span>texts.</span></h1>
+  <p>See who you texted most, who ghosted you, your funniest friend and more, made into a slideshow you can share.</p>
+  <div class="lock">🔒 Everything runs on this Mac. Nothing is uploaded.</div>
+  <div id="contacts-warn" class="warn hidden"></div>
+  <div class="row">
+    <select id="year" aria-label="Year"></select>
+    <button class="go" id="make">Make my recap</button>
+  </div>
+</section>
+
+<section id="setup" class="panel hidden">
+  <h1>One quick<br><span>permission.</span></h1>
+  <p>macOS protects your messages, so the app you ran this from needs <b>Full Disk Access</b> to read them. It's only read, never changed or sent anywhere.</p>
+  <ol class="steps">
+    <li>Click <b>Open settings</b> below.</li>
+    <li>Turn on your terminal app (Terminal, iTerm, Warp…). Use <b>+</b> if it's not listed.</li>
+    <li>Quit the terminal with <b>⌘Q</b>, reopen it and run <code>text-recap</code> again.</li>
+  </ol>
+  <div class="row">
+    <button class="go" id="open-fda">Open settings</button>
+    <button class="ghost" id="recheck">Check again</button>
+  </div>
+</section>
+
+<section id="loading" class="loader hidden">
+  <div class="dots"><i></i><i></i><i></i></div>
+  <p id="loading-msg">Reading your texts…</p>
+</section>
+
+<section id="story" class="hidden">
+  <div class="stage" id="stage"></div>
+  <div class="hint">← → or tap to move</div>
+  <div class="tools">
+    <button id="save">Save slide as image</button>
+    <button id="restart">Start over</button>
+  </div>
+</section>
+
+<script>
+const EMBEDDED = /*__EMBEDDED__*/null;
+const TOKEN = new URLSearchParams(location.search).get("t") || "";
+const COLORS = { purple:"#2B0F63", pink:"#FF2E7E", lime:"#C8F53A", blue:"#1E3BFF", orange:"#FF6A1A", ink:"#121212" };
+const DARK_TEXT = new Set(["lime", "orange"]);
+const $ = (id) => document.getElementById(id);
+const api = (path, opts) => fetch(`${path}${path.includes("?") ? "&" : "?"}t=${encodeURIComponent(TOKEN)}`, opts);
+let slides = [], idx = 0;
+
+function show(id) {
+  for (const s of ["start", "setup", "loading", "story"]) $(s).classList.toggle("hidden", s !== id);
+}
+
+async function boot() {
+  if (EMBEDDED) { slides = EMBEDDED.slides; return play(); }
+  show("loading"); $("loading-msg").textContent = "Checking permissions…";
+  const st = await (await api("/api/status")).json();
+  if (!st.messages) return show("setup");
+  const sel = $("year"); sel.innerHTML = "";
+  for (const y of st.years) sel.add(new Option(y, y));
+  const w = $("contacts-warn");
+  if (st.contacts < 50) {
+    w.innerHTML = `Only ${st.contacts} contacts found on this Mac, so some friends will show as phone numbers. ` +
+      `To fix it, turn on <b>Contacts</b> in System Settings → your name → iCloud, wait for it to sync, then come back.`;
+    w.classList.remove("hidden");
+  }
+  show("start");
+}
+
+async function make() {
+  show("loading");
+  const msgs = ["Reading your texts…", "Counting the lols…", "Finding out who ghosted you…", "Judging your emoji…"];
+  let i = 0; $("loading-msg").textContent = msgs[0];
+  const timer = setInterval(() => { $("loading-msg").textContent = msgs[++i % msgs.length]; }, 1200);
+  try {
+    const res = await api(`/api/recap?year=${$("year").value}`);
+    if (res.status === 403) return show("setup");
+    slides = (await res.json()).slides;
+    play();
+  } finally { clearInterval(timer); }
+}
+
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c])); }
+function bigClass(t) { const n = String(t).length; return n > 16 ? "big xlong" : n > 9 ? "big long" : "big"; }
+
+function render() {
+  const s = slides[idx];
+  const bars = slides.map((_, i) => `<i class="${i <= idx ? "on" : ""}"></i>`).join("");
+  let body = "";
+  if (s.kind === "list") {
+    body = `<div class="h2">${esc(s.title)}</div><ol class="list">` +
+      s.rows.map((r, i) => `<li><b>${i + 1}</b><span>${esc(r[0])}</span><em>${esc(r[1])}</em></li>`).join("") + `</ol>` +
+      (s.note ? `<div class="detail" style="margin-top:4cqw">${esc(s.note)}</div>` : "");
+  } else if (s.kind === "two") {
+    body = `<div class="kicker">${esc(s.kicker)}</div><div class="cols">` + s.cols.map(c =>
+      `<div><div class="lab">${esc(c[0])}</div><div class="${bigClass(c[1])}">${esc(c[1])}</div><div class="sub">${esc(c[2])}</div></div>`).join("") + `</div>`;
+  } else if (s.kind === "bullets") {
+    body = `<div class="kicker">${esc(s.kicker)}</div><div class="${bigClass(s.big)}">${esc(s.big)}</div>` +
+      `<ul class="bullets">${s.lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
+  } else {
+    body = (s.kicker ? `<div class="kicker">${esc(s.kicker)}</div>` : "") +
+      `<div class="${s.kind === "title" ? "big" : bigClass(s.big)}">${esc(s.big)}</div>` +
+      (s.sub ? `<div class="sub">${esc(s.sub)}</div>` : "") + (s.detail ? `<div class="detail">${esc(s.detail)}</div>` : "");
+  }
+  const extra = s.kind === "title" ? " title-card" : s.kind === "end" ? " end-card" : "";
+  $("stage").innerHTML = `<div class="card t-${s.theme}${extra}"><div class="bars">${bars}</div>${body}</div>` +
+    `<div class="tap l" onclick="go(-1)"></div><div class="tap r" onclick="go(1)"></div>`;
+}
+
+function play() { idx = 0; show("story"); render(); }
+function go(d) { const n = Math.max(0, Math.min(slides.length - 1, idx + d)); if (n !== idx) { idx = n; render(); } }
+
+document.addEventListener("keydown", e => {
+  if ($("story").classList.contains("hidden")) return;
+  if (["ArrowRight", " ", "Enter"].includes(e.key)) { e.preventDefault(); go(1); }
+  if (e.key === "ArrowLeft") go(-1);
+});
+
+/* Draw the current slide onto a 1080x1920 canvas for sharing. Mirrors the CSS layout closely, not exactly. */
+function saveImage() {
+  const s = slides[idx], W = 1080, H = 1920, u = W / 100;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  const fg = DARK_TEXT.has(s.theme) ? "#141414" : "#ffffff";
+  g.fillStyle = COLORS[s.theme]; g.fillRect(0, 0, W, H);
+  g.textBaseline = "top";
+  const font = (w, px) => `${w} ${px}px -apple-system, "Helvetica Neue", Arial, sans-serif`;
+  function wrap(text, x, y, maxW, px, weight, lh, color, align) {
+    g.font = font(weight, px); g.fillStyle = color || fg; g.textAlign = align || "left";
+    const lines = [];
+    for (const para of String(text).split("\n")) {
+      let line = "";
+      for (const word of para.split(" ")) {
+        const t = line ? line + " " + word : word;
+        if (g.measureText(t).width > maxW && line) { lines.push(line); line = word; } else line = t;
+      }
+      lines.push(line);
+    }
+    const ax = align === "center" ? x + maxW / 2 : x;
+    lines.forEach((l, i) => g.fillText(l, ax, y + i * px * lh));
+    return y + lines.length * px * lh;
+  }
+  const bigPx = t => (String(t).length > 16 ? 8.5 : String(t).length > 9 ? 11 : 15) * u;
+  const X = 8 * u, MW = 84 * u, center = s.kind === "end" ? "center" : "left";
+  let y = 34 * u;
+  if (s.kind === "list") {
+    y = wrap(s.title, X, y, MW, 9 * u, 900, 1.05) + 6 * u;
+    s.rows.forEach((r, i) => {
+      const px = (i === 0 ? 7 : 5.6) * u;
+      g.font = font(i === 0 ? 800 : 500, px); g.fillStyle = fg; g.textAlign = "left";
+      g.fillText(String(i + 1), X, y); g.fillText(r[0], X + 10 * u, y);
+      g.textAlign = "right"; g.fillText(r[1], X + MW, y); y += px + 5 * u;
+    });
+    if (s.note) wrap(s.note, X, y + 2 * u, MW, 4.4 * u, 500, 1.4);
+  } else if (s.kind === "two") {
+    y = wrap(s.kicker.toUpperCase(), X, y, MW, 4.2 * u, 800, 1.2) + 5 * u;
+    for (const col of s.cols) {
+      y = wrap(col[0], X, y, MW, 4.4 * u, 700, 1.3) + 1 * u;
+      y = wrap(col[1], X, y, MW, Math.min(bigPx(col[1]), 13 * u), 900, 1.0) + 2.5 * u;
+      y = wrap(col[2], X, y, MW, 5 * u, 500, 1.3) + 8 * u;
+    }
+  } else {
+    if (s.kicker) y = wrap(s.kicker.toUpperCase(), X, y, MW, 4.2 * u, 800, 1.2,
+                           s.kind === "title" ? COLORS.lime : fg, center) + 5 * u;
+    y = wrap(s.big, X, y, MW, s.kind === "title" ? 15 * u : bigPx(s.big), 900, 1.0,
+             s.kind === "end" ? COLORS.lime : fg, center) + 7 * u;
+    if (s.sub) y = wrap(s.sub, X, y, MW, 6 * u, 500, 1.3, fg, center) + 5 * u;
+    if (s.detail) y = wrap(s.detail, X, y, MW, 4.4 * u, 500, 1.4, fg, center);
+    if (s.lines) s.lines.forEach(l => { y = wrap("•  " + l, X, y, MW, 5.2 * u, 500, 1.35) + 3 * u; });
+  }
+  g.globalAlpha = 0.6; wrap("made with Text Recap", X, H - 8 * u, MW, 3.2 * u, 600, 1, fg, "center");
+  const a = document.createElement("a");
+  a.download = `recap-${String(idx + 1).padStart(2, "0")}.png`; a.href = c.toDataURL("image/png"); a.click();
+}
+
+$("make").onclick = make;
+$("recheck").onclick = boot;
+$("open-fda").onclick = () => api("/api/open-settings?pane=fda", { method: "POST" });
+$("save").onclick = saveImage;
+$("restart").onclick = () => EMBEDDED ? play() : boot();
+boot();
+</script>
+</body>
+</html>
