@@ -9,6 +9,7 @@ import os
 import re
 import sqlite3
 import statistics
+import subprocess
 from collections import Counter, defaultdict
 from datetime import datetime
 
@@ -48,7 +49,45 @@ def check_access() -> dict:
     except sqlite3.Error as e:
         out["error"] = str(e)
     out["contacts"] = len(load_contacts())
+    out["icloud"] = icloud_sync()
     return out
+
+
+def icloud_sync() -> dict:
+    """Messages in iCloud state from Messages' own preferences. Best effort: keys can change between macOS versions."""
+    def read(key):
+        try:
+            r = subprocess.run(["defaults", "read", "com.apple.madrid", key],
+                               capture_output=True, text=True, timeout=3)
+            return r.stdout.strip() if r.returncode == 0 else None
+        except (OSError, subprocess.SubprocessError):
+            return None
+    enabled, more, progress = (read(k) for k in (
+        "CloudKitSyncingEnabled", "CloudKitHasAvailableRecordsToDownload", "CloudKitLastDownloadProgress"))
+    try:
+        pct = round(float(progress) * 100) if progress else None
+    except ValueError:
+        pct = None
+    # The "records available" flag can stay set after a finished sync, so trust the progress figure when there is one.
+    downloading = more == "1" and (pct is None or pct < 100)
+    return {"known": enabled is not None, "enabled": enabled == "1", "downloading": downloading, "progress": pct}
+
+
+def coverage(year: int) -> dict:
+    """Messages per month for one year, plus the oldest message on this Mac, to spot an incomplete sync."""
+    db = _ro(CHAT_DB)
+    lo = (datetime(year, 1, 1).timestamp() - APPLE_EPOCH) * 1e9
+    hi = (datetime(year + 1, 1, 1).timestamp() - APPLE_EPOCH) * 1e9
+    months = dict(db.execute(
+        "select cast(strftime('%m', date/1000000000 + 978307200, 'unixepoch', 'localtime') as integer), count(*) "
+        "from message where date >= ? and date < ? and associated_message_type = 0 group by 1", (lo, hi)))
+    (oldest,) = db.execute("select min(date) from message where date > 0").fetchone()
+    last_month = 12 if year < datetime.now().year else datetime.now().month
+    counts = [months.get(m, 0) for m in range(1, last_month + 1)]
+    typical = sorted(counts)[len(counts) // 2] if counts else 0
+    thin = [m + 1 for m, c in enumerate(counts) if c < max(5, typical * 0.15)]
+    return {"months": counts, "thin": thin, "total": sum(counts),
+            "oldest": datetime.fromtimestamp(oldest / 1e9 + APPLE_EPOCH).strftime("%b %-d, %Y") if oldest else None}
 
 
 # ---------- contacts ----------

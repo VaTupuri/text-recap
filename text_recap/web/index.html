@@ -33,6 +33,25 @@
   ol.steps li { font-size: 17px; line-height: 1.5; color: #d8d8e2; margin-bottom: 8px; }
   .warn { background: #2a1d10; border: 1px solid #5c3a12; color: #ffcf9a; padding: 12px 14px; border-radius: 12px;
           font-size: 15px; line-height: 1.45; margin: 16px 0; }
+  .linkish { background: none; color: var(--lime); font-weight: 600; padding: 0; text-decoration: underline; font-size: 16px; }
+  .cov { border-radius: 14px; padding: 14px 16px; margin: 0 0 20px; font-size: 15px; line-height: 1.45; }
+  .cov.ok { background: #13220a; border: 1px solid #36541a; color: #d6f5a6; }
+  .cov.bad { background: #2a1d10; border: 1px solid #5c3a12; color: #ffcf9a; }
+  .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 44px; margin: 10px 0 4px; }
+  .months i { background: var(--lime); border-radius: 3px 3px 0 0; min-height: 2px; }
+  .months i.thin { background: var(--orange); }
+  .mlabels { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; font-size: 10px; color: #8a8a9c; text-align: center; }
+  #sync { max-height: 100vh; overflow-y: auto; padding: 40px 0; }
+  #sync h1 { font-size: 44px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 22px; }
+  .chip { font-size: 14px; padding: 7px 12px; border-radius: 999px; background: #1c1c24; border: 1px solid #2e2e3a; color: #d8d8e2; }
+  .chip.good { border-color: #36541a; color: #d6f5a6; } .chip.bad { border-color: #5c3a12; color: #ffcf9a; }
+  .step { background: #15151c; border: 1px solid #26262f; border-radius: 16px; padding: 16px 18px; margin-bottom: 12px; }
+  .step h3 { font-size: 17px; margin-bottom: 6px; } .step h3 small { color: #8a8a9c; font-weight: 500; }
+  .step p { font-size: 15px; margin: 0; color: #c9c9d4; } .step p + p { margin-top: 6px; }
+  .path { color: #fff; font-weight: 600; }
+  .quit { position: fixed; top: 16px; right: 16px; z-index: 9; background: #1c1c24; color: #c9c9d4; border: 1px solid #2e2e3a;
+          padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; }
   code { background: #1c1c24; padding: 2px 6px; border-radius: 6px; font-size: 0.92em; }
 
   /* ---------- loading ---------- */
@@ -92,26 +111,72 @@
   <h1>Your year<br>in <span>texts.</span></h1>
   <p>See who you texted most, who ghosted you, your funniest friend and more, made into a slideshow you can share.</p>
   <div class="lock">🔒 Everything runs on this Mac. Nothing is uploaded.</div>
+  <div id="coverage" class="cov hidden"></div>
   <div id="contacts-warn" class="warn hidden"></div>
   <div class="row">
     <select id="year" aria-label="Year"></select>
     <button class="go" id="make">Make my recap</button>
   </div>
+  <p style="margin-top:22px"><button class="linkish" id="to-sync">Missing old texts? Get your full history →</button></p>
+</section>
+
+<section id="sync" class="panel hidden">
+  <h1>Get your <span>full history.</span></h1>
+  <p>Your Mac only has the texts it has synced. Your iPhone has the rest, so turn on <b>Messages in iCloud</b> on both and let the Mac download everything.</p>
+  <div class="chips" id="sync-chips"></div>
+
+  <div class="step">
+    <h3>1. On your iPhone</h3>
+    <p>Open <span class="path">Settings → [your name] → iCloud → Messages</span> (under "Saved to iCloud", tap <b>See All</b> if you don't see it) and turn on <b>Use on this iPhone</b> / <b>Sync this iPhone</b>.</p>
+    <p>Tap <b>Sync Now</b> if you see it. The first upload can take a while: keep the phone on Wi-Fi and charging.</p>
+  </div>
+  <div class="step">
+    <h3>2. On this Mac</h3>
+    <p>Open <span class="path">System Settings → [your name] → iCloud</span>, click <b>See All</b> next to "Saved to iCloud", choose <b>Messages</b> and turn on <b>Sync this Mac</b>.</p>
+    <p>On older macOS: open Messages, then <span class="path">Messages → Settings → iMessage</span> and tick <b>Enable Messages in iCloud</b>, then click <b>Sync Now</b>.</p>
+    <p>Sign in with the same Apple Account as your iPhone.</p>
+    <div class="row" style="margin-top:10px">
+      <button class="ghost" id="open-icloud">Open iCloud settings</button>
+      <button class="ghost" id="open-messages">Open Messages</button>
+    </div>
+  </div>
+  <div class="step">
+    <h3>3. Let it download <small>· minutes to hours</small></h3>
+    <p>Leave <b>Messages open</b> and the Mac <b>plugged in and awake</b>. Years of texts can take a few hours. The bar on the main screen fills in month by month as they arrive.</p>
+    <p>Stuck? Quit Messages with <b>⌘Q</b> and open it again: that usually gets it going.</p>
+  </div>
+  <div class="step">
+    <h3>4. Names instead of numbers <small>· optional</small></h3>
+    <p>To show friends' names, turn on <b>Contacts</b> in <span class="path">System Settings → [your name] → iCloud</span> too.</p>
+  </div>
+  <div class="row" style="margin-top:18px">
+    <button class="go" id="sync-check">Check again</button>
+    <button class="ghost" id="sync-back">Back</button>
+  </div>
 </section>
 
 <section id="setup" class="panel hidden">
   <h1>One quick<br><span>permission.</span></h1>
-  <p>macOS protects your messages, so the app you ran this from needs <b>Full Disk Access</b> to read them. It's only read, never changed or sent anywhere.</p>
-  <ol class="steps">
+  <p>macOS protects your messages, so <span id="fda-who">the app you ran this from</span> needs <b>Full Disk Access</b> to read them. It's only read, never changed or sent anywhere.</p>
+  <ol class="steps" id="fda-terminal">
     <li>Click <b>Open settings</b> below.</li>
     <li>Turn on your terminal app (Terminal, iTerm, Warp…). Use <b>+</b> if it's not listed.</li>
     <li>Quit the terminal with <b>⌘Q</b>, reopen it and run <code>text-recap</code> again.</li>
   </ol>
+  <ol class="steps hidden" id="fda-app">
+    <li>Click <b>Open settings</b> below.</li>
+    <li>Turn on <b>Text Recap</b>. If it's not listed, click <b>+</b>, find Text Recap (in Applications or wherever you put it) and add it.</li>
+    <li>Click <b>Restart Text Recap</b> below. macOS only lets it in after a restart.</li>
+  </ol>
   <div class="row">
     <button class="go" id="open-fda">Open settings</button>
+    <button class="ghost hidden" id="relaunch">Restart Text Recap</button>
     <button class="ghost" id="recheck">Check again</button>
   </div>
 </section>
+
+<button class="quit hidden" id="quit">Quit Text Recap</button>
+<section id="bye" class="panel hidden"><h1>See you <span>next year.</span></h1><p>Text Recap has quit. You can close this tab.</p></section>
 
 <section id="loading" class="loader hidden">
   <div class="dots"><i></i><i></i><i></i></div>
@@ -134,19 +199,79 @@ const COLORS = { purple:"#2B0F63", pink:"#FF2E7E", lime:"#C8F53A", blue:"#1E3BFF
 const DARK_TEXT = new Set(["lime", "orange"]);
 const $ = (id) => document.getElementById(id);
 const api = (path, opts) => fetch(`${path}${path.includes("?") ? "&" : "?"}t=${encodeURIComponent(TOKEN)}`, opts);
-let slides = [], idx = 0;
+let slides = [], idx = 0, status = null;
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
 function show(id) {
-  for (const s of ["start", "setup", "loading", "story"]) $(s).classList.toggle("hidden", s !== id);
+  for (const s of ["start", "setup", "sync", "loading", "story", "bye"]) $(s).classList.toggle("hidden", s !== id);
 }
+
+function monthRange(list) {
+  // [1,2,3,7] -> "Jan–Mar and Jul"
+  const parts = []; let a = null, b = null;
+  for (const m of [...list, null]) {
+    if (m !== null && b !== null && m === b + 1) { b = m; continue; }
+    if (a !== null) parts.push(a === b ? MONTHS[a - 1] : `${MONTHS[a - 1]}–${MONTHS[b - 1]}`);
+    a = b = m;
+  }
+  return parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts.at(-1) : parts[0] || "";
+}
+
+async function loadCoverage() {
+  const box = $("coverage"), year = $("year").value;
+  const cv = await (await api(`/api/coverage?year=${year}`)).json();
+  if (cv.error) return box.classList.add("hidden");
+  const max = Math.max(1, ...cv.months);
+  const bars = MONTHS.map((_, i) => i < cv.months.length
+    ? `<i class="${cv.thin.includes(i + 1) ? "thin" : ""}" style="height:${Math.max(4, 100 * cv.months[i] / max)}%" title="${MONTHS[i]}: ${cv.months[i].toLocaleString()}"></i>`
+    : `<i style="opacity:0"></i>`).join("");
+  const syncing = status.icloud && status.icloud.downloading;
+  let msg;
+  if (cv.thin.length) {
+    msg = `<b>Looks like ${monthRange(cv.thin)} ${cv.thin.length > 1 ? "are" : "is"} missing.</b> ` +
+      (syncing ? "Your Mac is still downloading from iCloud, so check back soon. " : "") +
+      `<button class="linkish" onclick="openSync()">How to get your full history</button>`;
+  } else {
+    msg = `<b>${cv.total.toLocaleString()} texts in ${year}</b>, every month accounted for.` +
+      (syncing ? " iCloud is still syncing, so a few may still be on their way." : "");
+  }
+  box.className = `cov ${cv.thin.length ? "bad" : "ok"}`;
+  box.innerHTML = msg + `<div class="months">${bars}</div><div class="mlabels">${MONTHS.map(m => `<span>${m[0]}</span>`).join("")}</div>`;
+}
+
+function chip(text, kind) { return `<span class="chip ${kind || ""}">${text}</span>`; }
+
+async function openSync() {
+  show("sync");
+  const st = status = await (await api("/api/status")).json();
+  const ic = st.icloud || {};
+  const cv = st.messages ? await (await api(`/api/coverage?year=${$("year").value || new Date().getFullYear()}`)).json() : {};
+  $("sync-chips").innerHTML = [
+    !ic.known ? chip("Messages in iCloud: can't tell") :
+      ic.enabled ? chip("✓ Messages in iCloud is on", "good") : chip("✗ Messages in iCloud is off on this Mac", "bad"),
+    ic.enabled && ic.downloading ? chip(`⟳ Still downloading${ic.progress != null && ic.progress < 100 ? ` (${ic.progress}%)` : ""}`) : "",
+    cv.oldest ? chip(`Oldest text on this Mac: ${cv.oldest}`) : "",
+    chip(`${st.contacts} contacts`, st.contacts < 50 ? "bad" : "good"),
+  ].join("");
+}
+
+function heartbeat() { api("/api/ping").catch(() => {}); }
 
 async function boot() {
   if (EMBEDDED) { slides = EMBEDDED.slides; return play(); }
   show("loading"); $("loading-msg").textContent = "Checking permissions…";
-  const st = await (await api("/api/status")).json();
+  const st = status = await (await api("/api/status")).json();
+  if (st.app && !boot.started) {
+    boot.started = true; heartbeat(); setInterval(heartbeat, 10000);
+    $("quit").classList.remove("hidden");
+    $("fda-who").innerHTML = "<b>Text Recap</b>";
+    $("fda-terminal").classList.add("hidden"); $("fda-app").classList.remove("hidden");
+    $("relaunch").classList.remove("hidden");
+  }
   if (!st.messages) return show("setup");
-  const sel = $("year"); sel.innerHTML = "";
+  const sel = $("year"), prev = sel.value; sel.innerHTML = "";
   for (const y of st.years) sel.add(new Option(y, y));
+  if (prev && st.years.includes(+prev)) sel.value = prev;
   const w = $("contacts-warn");
   if (st.contacts < 50) {
     w.innerHTML = `Only ${st.contacts} contacts found on this Mac, so some friends will show as phone numbers. ` +
@@ -154,6 +279,7 @@ async function boot() {
     w.classList.remove("hidden");
   }
   show("start");
+  loadCoverage();
 }
 
 async function make() {
@@ -263,6 +389,17 @@ function saveImage() {
 }
 
 $("make").onclick = make;
+$("year").onchange = loadCoverage;
+$("to-sync").onclick = openSync;
+$("sync-check").onclick = openSync;
+$("sync-back").onclick = boot;
+$("open-icloud").onclick = () => api("/api/open-settings?pane=icloud", { method: "POST" });
+$("open-messages").onclick = () => api("/api/open-messages", { method: "POST" });
+$("quit").onclick = async () => { await api("/api/quit", { method: "POST" }).catch(() => {}); $("quit").classList.add("hidden"); show("bye"); };
+$("relaunch").onclick = async () => {
+  await api("/api/relaunch", { method: "POST" }).catch(() => {});
+  show("bye"); $("bye").querySelector("p").textContent = "Restarting… a new window will open in a moment. You can close this tab.";
+};
 $("recheck").onclick = boot;
 $("open-fda").onclick = () => api("/api/open-settings?pane=fda", { method: "POST" });
 $("save").onclick = saveImage;

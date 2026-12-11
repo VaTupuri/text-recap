@@ -63,3 +63,20 @@ text-recap --json                    # the raw stats
 | `text_recap/web/index.html` | Setup screen, slideshow and image export |
 
 Some categories are approximate. Flakes and plans match keywords like "can't make it" and "who's down". Ghosting counts a turn as unanswered after 24 hours. Reply times and ghost rates only count people with at least 25 back-and-forths.
+
+## Share it with friends as an app
+
+```sh
+sh packaging/build_app.sh
+```
+
+This builds `dist/Text-Recap.zip`. Send the zip (AirDrop, Messages, Drive). Your friend:
+
+1. Unzips it and drags **Text Recap** into Applications.
+2. Double-clicks it. The app isn't from the App Store, so macOS blocks the first launch: open
+   **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+3. Follows the steps in the page that opens: Full Disk Access for Text Recap, then the
+   "Get your full history" guide if older months are missing.
+
+The app has no Dock icon. Quit it from the button in the page, or close the tab and it exits by itself.
+Build on the same kind of Mac your friends have (Apple silicon or Intel).
