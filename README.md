@@ -1,5 +1,7 @@
 # Text Recap
 
+**[⬇ Download Text Recap for Mac](https://github.com/VaTupuri/text-recap/releases/latest/download/Text-Recap.zip)** (macOS 14 or newer). Open it, then double-click Text Recap. The first time, macOS blocks it: go to System Settings → Privacy & Security and click **Open Anyway**.
+
 Your year in iMessages, made into a Wrapped-style slideshow you can share. It finds your top people and group chats, your funniest friend, who ghosted you, your busiest day, your top emoji and more.
 
 **Everything runs on your Mac.** Text Recap reads your Messages and Contacts databases read-only, does the math locally and shows the result in your browser. Nothing is uploaded, and there's no account or server.
@@ -12,7 +14,7 @@ Your year in iMessages, made into a Wrapped-style slideshow you can share. It fi
 ## Install
 
 ```bash
-pipx install git+<repo-url>
+pipx install git+https://github.com/VaTupuri/text-recap
 ```
 
 Or run it straight from a checkout, with no install:
